@@ -1,19 +1,12 @@
 import numpy as np
-import cvxpy as cp
 from scipy.stats import halfnorm, goodness_of_fit, gaussian_kde
+from scipy.stats._result_classes import FitResult
 from scipy.optimize import linprog
 
 # ==============================================================================
 
 def solve_LP(Phi:np.ndarray, H:np.ndarray, verbose=False):
         """ Solve the quadratic programming problem with Phi and H """
-        # # Convex optimization problem
-        # theta = cp.Variable([4, 1])
-        # objective = cp.Minimize(cp.sum(Phi@theta))
-        # constraints = [Phi@theta >= H]
-        # prob = cp.Problem(objective=objective, constraints=constraints)
-        # prob.solve(solver="MOSEK", verbose=verbose)
-        # return theta.value
         # ==============================================
         c = np.sum(np.asarray(Phi), axis=0)
         A_ub = -np.asarray(Phi)
@@ -40,7 +33,7 @@ def PhiSat_mat(T:np.ndarray, F:np.ndarray, u1:np.ndarray, T0:float, Tr:float)->n
                 x = (T[i] - T0)/Tr
                 PhiSat[i, :] = (u1[i]/F[i]) * np.array([(2*x**2)-1, x, 1])
         #===
-        print("Condition number of PhiSat matrix: ", np.linalg.cond(PhiSat))
+        # print("Condition number of PhiSat matrix: ", np.linalg.cond(PhiSat))
         return PhiSat
 
 # ==============================================================================
@@ -60,10 +53,10 @@ def fit_dist(eps:np.ndarray, eps_max:float=8):
 
 # ===============================================================================================
 
-def Fisher_Information(lmbd:float, Phi:np.ndarray)->np.ndarray:
+def Fisher_Information(hfn_fit:FitResult, Phi:np.ndarray)->np.ndarray:
         """ Returns the Fisher Information Matrix for the given lambda and regression matrix Phi """
-        N, _ = np.shape(Phi)
-        I_theta = (2*lmbd**2/np.pi) * (Phi.T @ Phi)
+        sigma = hfn_fit.fit_result.params[1]
+        I_theta = (1/sigma**2) * (Phi.T @ Phi)
         return I_theta
 
 # ==============================================================================================

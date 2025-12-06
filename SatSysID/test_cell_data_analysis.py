@@ -25,6 +25,24 @@ theta_0 = [dg_ssd_satSys[i].theta_LP[2, 0] for i in range(len(dg_ssd_satSys))]
 theta_ref = dg_ssd_satSys[np.argmax(theta_0)].theta_LP
 
 
+# Printing the Estimation Results table
+print("\nFTIR Measurement Results:")
+print(r'$\theta_1$ & $\theta_2$ & $\theta_3$ & $\sigma$ \\ \hline')
+for i in range(N):
+        print(r'{0} & {1:0.3f} & {2:0.3f} & {3:0.3f} & {4:0.3f}\\'.format(ssd_sat_sys[i].name,
+                                                                          ssd_sat_sys[i].theta_LP[0,0],
+                                                                          ssd_sat_sys[i].theta_LP[1,0],
+                                                                          ssd_sat_sys[i].theta_LP[2,0],
+                                                                          ssd_sat_sys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+print("\nNOx Sensor Measurement Results:")
+print(r'$\theta_1$ & $\theta_2$ & $\theta_3$ & $\sigma$ \\ \hline')
+for i in range(N):
+        print(r'{0} & {1:0.3f} & {2:0.3f} & {3:0.3f} & {4:0.3f}\\'.format(iod_sat_sys[i].name,
+                                                                          iod_sat_sys[i].theta_LP[0,0],
+                                                                          iod_sat_sys[i].theta_LP[1,0],
+                                                                          iod_sat_sys[i].theta_LP[2,0],
+                                                                          iod_sat_sys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+
 # Plotting response ssd
 for i in range(N):
         plt.figure(0)

@@ -9,7 +9,7 @@ class SatSys_ssd:
                 """ Initiates the class with ssd data """
                 self.ssd = ssd_data
                 self.name = name
-                self.eps_max = 4
+                self.eps_max = 2
                 if 'rmc' in name.lower():
                         self.T0 = 10
                         self.Tr = 6
@@ -36,23 +36,19 @@ class SatSys_ssd:
                 """ Get the statistics of the paramter estimates """
                 Phi = self.Phi[self.idx,:]
                 hfn_fit = sf.fit_dist(self.eps_bimodal, eps_max=self.eps_max)
-                hfn_lambda = sf.scale2lambda(hfn_fit.fit_result.params[1])
-                var_eps = hfn_fit.fit_result.params[1]**2 * (1 - 2/np.pi)
-                exp_eps = 1/hfn_lambda
-                I_theta = sf.Fisher_Information(hfn_lambda, Phi)
+                I_theta = sf.Fisher_Information(hfn_fit, Phi)
                 C_theta = np.linalg.inv(I_theta)
-                sigma_eta_sat = np.sqrt( np.array( [ (Phi[j,:]@ C_theta @ Phi[j,:].T)
-                                                        for j in range(np.shape(Phi)[0]-1) ] ))
+
                 # Putting the caclulations into dictionary
                 theta_stats = dict()
                 theta_stats["eps"] = self.eps_bimodal[self.idx]
                 theta_stats["hfn_fit"] = hfn_fit
-                theta_stats['hfn_lambda'] = hfn_lambda
-                theta_stats["var_eps"] = var_eps
-                theta_stats['exp_eps'] = exp_eps
                 theta_stats['I_theta'] = I_theta
                 theta_stats['C_theta'] = C_theta
-                theta_stats['sigma_eta_sat'] = sigma_eta_sat
+                theta_stats['Phi'] = Phi
+                eta_out = self.ssd['eta'][1:]
+                theta_stats['eta'] = eta_out[self.idx]
+                theta_stats['p(x;theta)'] = np.prod(hfn_fit.fit_result.pxf(theta_stats["eps"]))
                 # ====
                 return theta_stats
 

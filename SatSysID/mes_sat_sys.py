@@ -5,32 +5,44 @@ import matplotlib.pyplot as plt
 from SatSysID import SatSysID_funcs as sf
 from SatSysID.SatSysID_methods import SatSys_ssd
 
-dg_trk = dc.DriveCycle(0, 0, gap=60)
-ag_trk = dc.DriveCycle(1, 0, gap=60)
+dg_trk = dc.DriveCycle(0, 3, gap=60)
+ag_trk = dc.DriveCycle(1, 3, gap=60)
 
-dg_ssd = [dg_trk.drive_cycles[str(j)] for j in range(dg_trk.N_dc)]
-ag_ssd = [ag_trk.drive_cycles[str(j)] for j in range(ag_trk.N_dc)]
+Ndg = min(3, dg_trk.N_dc)
+Nag = min(3, ag_trk.N_dc)
 
-dg_ssd_satSys = [SatSys_ssd(dg_ssd[i], dg_trk.name + "_"+ str(i)) for i in range(dg_trk.N_dc)]
-ag_ssd_satSys = [SatSys_ssd(ag_ssd[i], ag_trk.name + "_"+ str(i)) for i in range(ag_trk.N_dc)]
+dg_ssd = [dg_trk.drive_cycles[str(j)] for j in range(Ndg)]
+ag_ssd = [ag_trk.drive_cycles[str(j)] for j in range(Nag)]
 
-for i in range(len(dg_ssd_satSys)):
-        theta = dg_ssd_satSys[i].theta_LP.copy()
-        if (theta[0, 0] < 0 and theta[1, 0] > 0 and theta[2, 0] > 0):
-                dg_theta_ref = theta
-                break
-        else:
-                continue
+dg_ssd_satSys = [SatSys_ssd(dg_ssd[i], dg_trk.name + "_"+ str(i)) for i in range(Ndg)]
+ag_ssd_satSys = [SatSys_ssd(ag_ssd[i], ag_trk.name + "_"+ str(i)) for i in range(Nag)]
+
+theta_int = [1/3*dg_ssd_satSys[i].theta_LP[2, 0] + dg_ssd_satSys[i].theta_LP[0, 0] for i in range(len(dg_ssd_satSys))]
+dg_theta_ref = dg_ssd_satSys[np.argmax(theta_int)].theta_LP
+
 ref = 0
-for i in range(dg_trk.N_dc):
+for i in range(Ndg):
         dg_ssd_satSys[i].predict_eta_sat(dg_ssd_satSys[ref].ssd)
         dg_ssd_satSys[i].calc_Tw(dg_theta_ref)
-for i in range(ag_trk.N_dc):
+for i in range(Nag):
         ag_ssd_satSys[i].predict_eta_sat(dg_ssd_satSys[ref].ssd)
         ag_ssd_satSys[i].calc_Tw(dg_theta_ref)
 
 ag_Tw = [sys.Tw for sys in ag_ssd_satSys]
 dg_Tw = [sys.Tw for sys in dg_ssd_satSys]
+
+
+plt.figure()
+plt.plot(ag_ssd[0]['t'], ag_ssd[0]['eta'], '--', color='black')
+for i in range(Nag):
+        ag_ssd_satSys[i].predict_eta_sat(ag_ssd[0])
+        plt.plot(ag_ssd[0]['t'][1:], ag_ssd_satSys[i].eta_pred, '.', color='C'+str(i), label="ag_sat"+str(i))
+for i in range(Ndg):
+        dg_ssd_satSys[i].predict_eta_sat(ag_ssd[0])
+        plt.plot(ag_ssd[0]['t'][1:], dg_ssd_satSys[i].eta_pred, '-.', color='C'+str(i), label="dg_sat"+str(i))
+plt.legend(); plt.grid(); plt.show()
+
+
 
 plt.figure()
 plt.hist(dg_Tw, label=dg_trk.name, bins=100)
