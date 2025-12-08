@@ -9,7 +9,7 @@ from SatSysID.SatSysID_methods import SatSys_ssd
 j = 2
 set_names = ['cftp', 'hftp', 'rmc']
 data_set = set_names[j]
-dat = [dd.decimatedTestData(0, j+3*i) for i in range(1,4)] + [dd.decimatedTestData(1, j+3*i) for i in range(1)]
+dat = [dd.decimatedTestData(0, j+3*i) for i in range(0,4)] + [dd.decimatedTestData(1, j+3*i) for i in range(1)]
 
 N = len(dat)
 # tst_data = decimate_data.load_decimated_test_data_set()
@@ -20,9 +20,13 @@ for i in range(N):
         ssd_sat_sys[i].predict_eta_sat(dat[-1].ssd)
         iod_sat_sys[i].predict_eta_sat(dat[-1].iod)
 
-dg_ssd_satSys = ssd_sat_sys[0:3].copy()
-theta_0 = [dg_ssd_satSys[i].theta_LP[2, 0] for i in range(len(dg_ssd_satSys))]
-theta_ref = dg_ssd_satSys[np.argmax(theta_0)].theta_LP
+# dg_ssd_satSys = ssd_sat_sys[0:3].copy()
+# theta_0 = [(1/3)*dg_ssd_satSys[i].theta_LP[0, 0] + dg_ssd_satSys[i].theta_LP[2, 0] for i in range(len(dg_ssd_satSys))]
+theta_ref_ssd = ssd_sat_sys[j].theta_LP
+# dg_iod_satSys = iod_sat_sys[0:3].copy()
+# theta_0 = [(1/3)*dg_iod_satSys[i].theta_LP[0, 0] + dg_iod_satSys[i].theta_LP[2, 0]  for i in range(len(dg_iod_satSys))]
+theta_ref_iod = iod_sat_sys[j].theta_LP
+
 
 
 # Printing the Estimation Results table
@@ -42,6 +46,14 @@ for i in range(N):
                                                                           iod_sat_sys[i].theta_LP[1,0],
                                                                           iod_sat_sys[i].theta_LP[2,0],
                                                                           iod_sat_sys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+print("\nTest Statistics Summary:")
+print(r'Test & Tw (FTIR) & Tw (NOx) \\ \hline')
+[ssd_sat_sys[i].calc_Tw(theta_ref_ssd) for i in range(N)]
+[iod_sat_sys[i].calc_Tw(theta_ref_iod) for i in range(N)]
+for i in range(N):
+        print(r'{0} & {1:0.3f} & {2:0.3f}\\'.format(ssd_sat_sys[i].name,
+                                                  ssd_sat_sys[i].Tw,
+                                                  iod_sat_sys[i].Tw))
 
 # Plotting response ssd
 for i in range(N):

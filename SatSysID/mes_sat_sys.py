@@ -48,9 +48,14 @@ for i in range(Nag):
                                                                           ag_ssd_satSys[i].theta_LP[1,0],
                                                                           ag_ssd_satSys[i].theta_LP[2,0],
                                                                           ag_ssd_satSys[i].theta_stats['hfn_fit'].fit_result.params[1]))
-
-
-
+print("\nTest Statistics Summary:")
+print(r'Test & Tw (FTIR) & Tw (NOx) \\ \hline')
+for i in range(Ndg):
+        print(r'{0} & {1:0.3f}\\'.format(dg_ssd_satSys[i].name,
+                                         dg_ssd_satSys[i].Tw))
+for i in range(Nag):
+        print(r'{0} & {1:0.3f}\\'.format(ag_ssd_satSys[i].name,
+                                         ag_ssd_satSys[i].Tw))
 
 plt.figure()
 plt.plot(ag_ssd[0]['t'], ag_ssd[0]['eta'], '--', color='black')
@@ -79,3 +84,31 @@ plt.figure()
 [ag_ssd_satSys[i].temp_var() for i in range(Max_data_Sets)]
 [dg_ssd_satSys[i].temp_var() for i in range(Max_data_Sets)]
 plt.legend(); plt.grid(); plt.show()
+
+
+for i in range(Ndg):
+        plt.figure()
+        plt.plot(dg_ssd_satSys[i].ssd['t'], dg_ssd_satSys[i].ssd['eta'], label=dg_ssd_satSys[i].name, color='C1')
+        dg_ssd_satSys[i].predict_eta_sat(dg_ssd_satSys[i].ssd)
+        plt.plot(dg_ssd_satSys[i].ssd_ref['t'][1:], dg_ssd_satSys[i].eta_pred, label=dg_ssd_satSys[i].name + r' $\pm \sigma$', color='C0')
+        plt.scatter(dg_ssd_satSys[i].ssd['t'][1:][dg_ssd_satSys[i].idx],
+                    dg_ssd_satSys[i].ssd['eta'][1:][dg_ssd_satSys[i].idx],
+                    color='C2', s=30)
+        plt.grid()
+        plt.legend()
+        plt.ylabel(r'$\eta$ '+uc.units['eta'])
+        plt.xlabel("Time [s]")
+for i in range(Nag):
+        plt.figure()
+        plt.plot(ag_ssd_satSys[i].ssd['t'], ag_ssd_satSys[i].ssd['eta'], label=ag_ssd_satSys[i].name, color='C1')
+        ag_ssd_satSys[i].predict_eta_sat(ag_ssd_satSys[i].ssd)
+        plt.plot(ag_ssd_satSys[i].ssd_ref['t'][1:], ag_ssd_satSys[i].eta_pred, label=ag_ssd_satSys[i].name + r' $\pm \sigma$', color='C0')
+        plt.scatter(ag_ssd_satSys[i].ssd['t'][1:][ag_ssd_satSys[i].idx],
+                    ag_ssd_satSys[i].ssd['eta'][1:][ag_ssd_satSys[i].idx],
+                    color='C2', s=30)
+        plt.grid()
+        plt.legend()
+        plt.ylabel(r'$\eta$ '+uc.units['eta'])
+        plt.xlabel("Time [s]")
+
+plt.show()

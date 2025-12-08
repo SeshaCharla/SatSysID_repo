@@ -2,6 +2,7 @@ import numpy as np
 from scipy.stats import halfnorm, goodness_of_fit, gaussian_kde
 from scipy.stats._result_classes import FitResult
 from scipy.optimize import linprog
+import matplotlib.pyplot as plt
 
 # ==============================================================================
 
