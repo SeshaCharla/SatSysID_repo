@@ -6,10 +6,10 @@ from SatSysID import SatSysID_funcs as sf
 from SatSysID.SatSysID_methods import SatSys_ssd
 from DataProcessing.TruckData import unit_convs as uc
 
-dg_trk = dc.DriveCycle(0, 3, gap=60)
-ag_trk = dc.DriveCycle(1, 3, gap=60)
+dg_trk = dc.DriveCycle(0, 2, gap=60)
+ag_trk = dc.DriveCycle(1, 2, gap=60)
 
-Max_data_Sets = 4
+Max_data_Sets = 2
 Ndg = min(Max_data_Sets, dg_trk.N_dc)
 Nag = min(Max_data_Sets, ag_trk.N_dc)
 
@@ -32,6 +32,24 @@ for i in range(Nag):
 
 ag_Tw = [sys.Tw for sys in ag_ssd_satSys]
 dg_Tw = [sys.Tw for sys in dg_ssd_satSys]
+
+
+print("\nNOx Sensor Measurement Results:")
+print(r'$\theta_1$ & $\theta_2$ & $\theta_3$ & $\sigma$ \\ \hline')
+for i in range(Ndg):
+        print(r'{0} & {1:0.3f} & {2:0.3f} & {3:0.3f} & {4:0.3f}\\'.format(dg_ssd_satSys[i].name,
+                                                                          dg_ssd_satSys[i].theta_LP[0,0],
+                                                                          dg_ssd_satSys[i].theta_LP[1,0],
+                                                                          dg_ssd_satSys[i].theta_LP[2,0],
+                                                                          dg_ssd_satSys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+for i in range(Nag):
+        print(r'{0} & {1:0.3f} & {2:0.3f} & {3:0.3f} & {4:0.3f}\\'.format(ag_ssd_satSys[i].name,
+                                                                          ag_ssd_satSys[i].theta_LP[0,0],
+                                                                          ag_ssd_satSys[i].theta_LP[1,0],
+                                                                          ag_ssd_satSys[i].theta_LP[2,0],
+                                                                          ag_ssd_satSys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+
+
 
 
 plt.figure()

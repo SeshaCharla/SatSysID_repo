@@ -94,7 +94,7 @@ class SatSys_ssd:
                                                         for j in range(N) ] ))
                 if plot:
                         Temp = 10*((T_lin*self.Tr)+self.T0)+200
-                        plt.plot(Temp, gamma_max, label=self.name + r'$\hat \eta_{sat}$ $\pm \sigma$')
+                        plt.plot(Temp, gamma_max, label=self.name + r' $\hat \eta_{sat} \pm \sigma$')
                         plt.fill_between(Temp, gamma_max-sigma_gamma_max, gamma_max+sigma_gamma_max,
                                          alpha=0.2)
                 return T_lin, gamma_max, sigma_gamma_max

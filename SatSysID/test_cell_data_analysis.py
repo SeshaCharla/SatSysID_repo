@@ -6,7 +6,7 @@ from SatSysID import SatSysID_funcs as sf
 from SatSysID.SatSysID_methods import SatSys_ssd
 
 # =====================================================
-j = 1
+j = 2
 set_names = ['cftp', 'hftp', 'rmc']
 data_set = set_names[j]
 dat = [dd.decimatedTestData(0, j+3*i) for i in range(1,4)] + [dd.decimatedTestData(1, j+3*i) for i in range(1)]
@@ -14,8 +14,8 @@ dat = [dd.decimatedTestData(0, j+3*i) for i in range(1,4)] + [dd.decimatedTestDa
 N = len(dat)
 # tst_data = decimate_data.load_decimated_test_data_set()
 
-ssd_sat_sys = [SatSys_ssd(dat[i].ssd, dat[i].name) for i in range(N)]
-iod_sat_sys = [SatSys_ssd(dat[i].iod, dat[i].name) for i in range(N)]
+ssd_sat_sys = [SatSys_ssd(dat[i].ssd, dat[i].name + "_FTIR") for i in range(N)]
+iod_sat_sys = [SatSys_ssd(dat[i].iod, dat[i].name + "_NOx") for i in range(N)]
 for i in range(N):
         ssd_sat_sys[i].predict_eta_sat(dat[-1].ssd)
         iod_sat_sys[i].predict_eta_sat(dat[-1].iod)
@@ -87,6 +87,11 @@ plt.xlabel("Time [s]")
 plt.title(r'$NO_x$ Sensor Measurements')
 plt.savefig("./SatDetection/figs/eta_sat_iod_"+"dat_set"+".png", dpi=300)
 
+
+plt.figure()
+[ssd_sat_sys[i].temp_var() for i in range(len(ssd_sat_sys))]
+[iod_sat_sys[i].temp_var() for i in range(len(ssd_sat_sys))]
+plt.legend(); plt.grid(); plt.show()
 
 
 plt.show()
