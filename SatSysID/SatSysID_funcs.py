@@ -5,9 +5,12 @@ from scipy.optimize import linprog
 
 # ==============================================================================
 
-def solve_LP(Phi:np.ndarray, H:np.ndarray, verbose=False):
+def solve_LP(Phi:np.ndarray, H:np.ndarray, eta_min:float, verbose=False):
         """ Solve the quadratic programming problem with Phi and H """
         # ==============================================
+        eta_min_idx  = [i for i in range(len(H)) if H[i] >= eta_min]
+        Phi = Phi[eta_min_idx, :]
+        H = H[eta_min_idx]
         c = np.sum(np.asarray(Phi), axis=0)
         A_ub = -np.asarray(Phi)
         b_ub = -np.asarray(H).flatten()

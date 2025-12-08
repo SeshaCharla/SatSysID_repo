@@ -4,12 +4,14 @@ from DataProcessing.TruckData import drive_cycles as dc
 import matplotlib.pyplot as plt
 from SatSysID import SatSysID_funcs as sf
 from SatSysID.SatSysID_methods import SatSys_ssd
+from DataProcessing.TruckData import unit_convs as uc
 
 dg_trk = dc.DriveCycle(0, 3, gap=60)
 ag_trk = dc.DriveCycle(1, 3, gap=60)
 
-Ndg = min(3, dg_trk.N_dc)
-Nag = min(3, ag_trk.N_dc)
+Max_data_Sets = 4
+Ndg = min(Max_data_Sets, dg_trk.N_dc)
+Nag = min(Max_data_Sets, ag_trk.N_dc)
 
 dg_ssd = [dg_trk.drive_cycles[str(j)] for j in range(Ndg)]
 ag_ssd = [ag_trk.drive_cycles[str(j)] for j in range(Nag)]
@@ -40,6 +42,9 @@ for i in range(Nag):
 for i in range(Ndg):
         dg_ssd_satSys[i].predict_eta_sat(ag_ssd[0])
         plt.plot(ag_ssd[0]['t'][1:], dg_ssd_satSys[i].eta_pred, '-.', color='C'+str(i), label="dg_sat"+str(i))
+plt.xlabel("Time [s]");
+plt.ylabel(r'$\eta_{sat}$ '+uc.units['eta'])
+plt.title(ag_ssd_satSys[0].name)
 plt.legend(); plt.grid(); plt.show()
 
 
@@ -51,3 +56,8 @@ plt.legend()
 plt.ylabel("No. of Drive Segments")
 plt.xlabel("Value of Test Statistic (Tw)")
 plt.show()
+
+plt.figure()
+[ag_ssd_satSys[i].temp_var() for i in range(Max_data_Sets)]
+[dg_ssd_satSys[i].temp_var() for i in range(Max_data_Sets)]
+plt.legend(); plt.grid(); plt.show()

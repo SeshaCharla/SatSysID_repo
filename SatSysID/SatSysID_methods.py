@@ -10,6 +10,7 @@ class SatSys_ssd:
                 self.ssd = ssd_data
                 self.name = name
                 self.eps_max = 2
+                self.eta_min = 5
                 if 'rmc' in name.lower():
                         self.T0 = 10
                         self.Tr = 6
@@ -48,7 +49,7 @@ class SatSys_ssd:
                 theta_stats['Phi'] = Phi
                 eta_out = self.ssd['eta'][1:]
                 theta_stats['eta'] = eta_out[self.idx]
-                theta_stats['p(x;theta)'] = np.prod(hfn_fit.fit_result.pxf(theta_stats["eps"]))
+                # theta_stats['p(x;theta)'] = np.prod(hfn_fit.fit_result.pxf(theta_stats["eps"]))       # For GRLT
                 # ====
                 return theta_stats
 
@@ -58,12 +59,15 @@ class SatSys_ssd:
                 """ Detect the saturated segments and return the LP solution and """
                 Phi = sf.PhiSat_mat(self.ssd['T'], self.ssd['F'], self.ssd['u1'], T0=self.T0, Tr=self.Tr)
                 H = self.ssd['eta']
-                LP_res = sf.solve_LP(Phi[0:-1,:], H[1:], verbose=False)
+                LP_res = sf.solve_LP(Phi[0:-1,:], H[1:], eta_min=self.eta_min, verbose=False)
                 theta_LP = np.matrix(LP_res.x).T
                 # Calculate the error
                 eta_hat = np.asarray(Phi[0:-1, :] @ theta_LP).flatten()
                 eps_bimodal = (eta_hat - self.ssd['eta'][1:])
-                idx = [i for i in range(len(eps_bimodal)) if eps_bimodal[i] <= self.eps_max and eps_bimodal[i] >= 0]
+                idx = [i for i in range(len(eps_bimodal))
+                       if (eps_bimodal[i] <= self.eps_max)
+                                and (eps_bimodal[i] >= 0)
+                                and (self.ssd['eta'][i+1] >= self.eta_min)]
                 return theta_LP, eps_bimodal, np.array(idx), Phi
 
         # ===========================================================================================
@@ -81,14 +85,17 @@ class SatSys_ssd:
         def temp_var(self, plot=True):
                 """ Get the temperature variation of the Max. sigma """
                 N = 1000
-                T_lin = np.linspace(self.min_max['T'][0], self.min_max['T'][1], N)
-                Phi = np.matrix([np.array([(2*(Ti-self.T0)/self.Tr)**2 - 1, ((Ti-self.T0)/self.Tr), 1]) for Ti in T_lin])
+                T_min = min(self.ssd['T'][self.idx])
+                T_max = max(self.ssd['T'][self.idx])
+                T_lin = np.linspace((T_min-self.T0)/self.Tr, (T_max-self.T0)/self.Tr, N)
+                Phi = np.matrix([np.array([T_lin[i]**2, T_lin[i], 1]) for i in range(N)])
                 gamma_max = (Phi @ self.theta_LP).A1
                 sigma_gamma_max = np.sqrt( np.array( [ (Phi[j,:] @ self.theta_stats['C_theta'] @  Phi[j,:].T)[0,0]
                                                         for j in range(N) ] ))
                 if plot:
-                        plt.plot(T_lin, gamma_max, label=self.name + r'$\hat \eta_{sat}$ $\pm \sigma$')
-                        plt.fill_between(T_lin, gamma_max-sigma_gamma_max, gamma_max+sigma_gamma_max,
+                        Temp = 10*((T_lin*self.Tr)+self.T0)+200
+                        plt.plot(Temp, gamma_max, label=self.name + r'$\hat \eta_{sat}$ $\pm \sigma$')
+                        plt.fill_between(Temp, gamma_max-sigma_gamma_max, gamma_max+sigma_gamma_max,
                                          alpha=0.2)
                 return T_lin, gamma_max, sigma_gamma_max
 
