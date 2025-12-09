@@ -10,13 +10,18 @@ class SatSys_ssd:
                 self.ssd = ssd_data
                 self.name = name
                 self.eps_max = 2.5
-                self.eta_min = 1
                 if 'rmc' in name.lower():
                         self.T0 = 10
                         self.Tr = 6
+                        self.eta_min = 1
+                elif 'hftp' in name.lower():
+                        self.T0 = 5
+                        self.Tr = 5
+                        self.eta_min = 1
                 else:
                         self.T0 = 5
                         self.Tr = 5
+                        self.eta_min = 5 # For Truck Data
                 # Calculating theta
                 self.theta_LP, self.eps_bimodal, self.idx, self.Phi = self.detect_sat()
                 self.theta_stats = self.get_theta_stats()

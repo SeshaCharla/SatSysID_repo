@@ -6,10 +6,10 @@ from SatSysID import SatSysID_funcs as sf
 from SatSysID.SatSysID_methods import SatSys_ssd
 from DataProcessing.TruckData import unit_convs as uc
 
-dg_trk = dc.DriveCycle(0, 2, gap=60)
-ag_trk = dc.DriveCycle(1, 2, gap=60)
+dg_trk = dc.DriveCycle(0, 0, gap=60)
+ag_trk = dc.DriveCycle(1, 0, gap=60)
 
-Max_data_Sets = 2
+Max_data_Sets = 4
 Ndg = min(Max_data_Sets, dg_trk.N_dc)
 Nag = min(Max_data_Sets, ag_trk.N_dc)
 
@@ -19,8 +19,7 @@ ag_ssd = [ag_trk.drive_cycles[str(j)] for j in range(Nag)]
 dg_ssd_satSys = [SatSys_ssd(dg_ssd[i], dg_trk.name + "_"+ str(i)) for i in range(Ndg)]
 ag_ssd_satSys = [SatSys_ssd(ag_ssd[i], ag_trk.name + "_"+ str(i)) for i in range(Nag)]
 
-theta_int = [1/3*dg_ssd_satSys[i].theta_LP[2, 0] + dg_ssd_satSys[i].theta_LP[0, 0] for i in range(len(dg_ssd_satSys))]
-dg_theta_ref = dg_ssd_satSys[np.argmax(theta_int)].theta_LP
+dg_theta_ref = dg_ssd_satSys[1].theta_LP
 
 ref = 0
 for i in range(Ndg):
