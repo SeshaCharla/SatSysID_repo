@@ -9,8 +9,8 @@ class SatSys_ssd:
                 """ Initiates the class with ssd data """
                 self.ssd = ssd_data
                 self.name = name
-                self.eps_max = 4
-                self.eta_min = 2
+                self.eps_max = 2.5
+                self.eta_min = 1
                 if 'rmc' in name.lower():
                         self.T0 = 10
                         self.Tr = 6

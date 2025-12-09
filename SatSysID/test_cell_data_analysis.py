@@ -9,7 +9,7 @@ from SatSysID.SatSysID_methods import SatSys_ssd
 j = 2
 set_names = ['cftp', 'hftp', 'rmc']
 data_set = set_names[j]
-dat = [dd.decimatedTestData(0, j+3*i) for i in range(0,4)] + [dd.decimatedTestData(1, j+3*i) for i in range(1)]
+dat = [dd.decimatedTestData(0, j+3*i) for i in range(1,4)] + [dd.decimatedTestData(1, j+3*i) for i in range(1)]
 
 N = len(dat)
 # tst_data = decimate_data.load_decimated_test_data_set()
@@ -19,13 +19,6 @@ iod_sat_sys = [SatSys_ssd(dat[i].iod, dat[i].name + "_NOx") for i in range(N)]
 for i in range(N):
         ssd_sat_sys[i].predict_eta_sat(dat[-1].ssd)
         iod_sat_sys[i].predict_eta_sat(dat[-1].iod)
-
-# dg_ssd_satSys = ssd_sat_sys[0:3].copy()
-# theta_0 = [(1/3)*dg_ssd_satSys[i].theta_LP[0, 0] + dg_ssd_satSys[i].theta_LP[2, 0] for i in range(len(dg_ssd_satSys))]
-theta_ref_ssd = ssd_sat_sys[j].theta_LP
-# dg_iod_satSys = iod_sat_sys[0:3].copy()
-# theta_0 = [(1/3)*dg_iod_satSys[i].theta_LP[0, 0] + dg_iod_satSys[i].theta_LP[2, 0]  for i in range(len(dg_iod_satSys))]
-theta_ref_iod = iod_sat_sys[j].theta_LP
 
 
 
@@ -46,6 +39,11 @@ for i in range(N):
                                                                           iod_sat_sys[i].theta_LP[1,0],
                                                                           iod_sat_sys[i].theta_LP[2,0],
                                                                           iod_sat_sys[i].theta_stats['hfn_fit'].fit_result.params[1]))
+
+
+theta_ref_ssd = ssd_sat_sys[1].theta_LP
+theta_ref_iod = iod_sat_sys[1].theta_LP
+
 print("\nTest Statistics Summary:")
 print(r'Test & Tw (FTIR) & Tw (NOx) \\ \hline')
 [ssd_sat_sys[i].calc_Tw(theta_ref_ssd) for i in range(N)]
@@ -102,8 +100,15 @@ plt.savefig("./SatDetection/figs/eta_sat_iod_"+"dat_set"+".png", dpi=300)
 
 plt.figure()
 [ssd_sat_sys[i].temp_var() for i in range(len(ssd_sat_sys))]
+plt.xlabel("Temperature [deg C]")
+plt.ylabel(r'$ \tau_0 k_{scr} \Gamma $ (non-dimensional)')
+plt.legend(); plt.grid()
+
+plt.figure()
 [iod_sat_sys[i].temp_var() for i in range(len(ssd_sat_sys))]
-plt.legend(); plt.grid(); plt.show()
+plt.ylabel(r'$ \tau_0 k_{scr} \Gamma $ (non-dimensional)')
+plt.xlabel("Temperature [deg C]")
+plt.legend(); plt.grid()
 
 
 plt.show()
