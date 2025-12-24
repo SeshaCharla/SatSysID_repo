@@ -9,19 +9,21 @@ class SatSys_ssd:
                 """ Initiates the class with ssd data """
                 self.ssd = ssd_data
                 self.name = name
-                self.eps_max = 2.5
                 if 'rmc' in name.lower():
                         self.T0 = 10
                         self.Tr = 6
                         self.eta_min = 1
+                        self.eps_max = 2.5
                 elif 'hftp' in name.lower():
                         self.T0 = 5
                         self.Tr = 5
                         self.eta_min = 1
+                        self.eps_max = 2.5
                 else:
                         self.T0 = 5
                         self.Tr = 5
                         self.eta_min = 5 # For Truck Data
+                        self.eps_max = 2.5
                 # Calculating theta
                 self.theta_LP, self.eps_bimodal, self.idx, self.Phi = self.detect_sat()
                 self.theta_stats = self.get_theta_stats()
@@ -99,7 +101,7 @@ class SatSys_ssd:
                                                         for j in range(N) ] ))
                 if plot:
                         Temp = 10*((T_lin*self.Tr)+self.T0)+200
-                        plt.plot(Temp, gamma_max, label=self.name + r' $\hat \eta_{sat} \pm \sigma$')
+                        plt.plot(Temp, gamma_max, label=self.name + r' $\hat \alpha_{sat} \pm \sigma_{\alpha_{sat}}$')
                         plt.fill_between(Temp, gamma_max-sigma_gamma_max, gamma_max+sigma_gamma_max,
                                          alpha=0.2)
                 return T_lin, gamma_max, sigma_gamma_max
